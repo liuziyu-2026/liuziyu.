@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="author" content="刘子裕">
+<meta name="ai-collaborator" content="豆包">
+<meta name="copyright" content="© 2026 刘子裕 · AI 协作：豆包">
+<meta name="zq-author-seal" content="刘子裕|豆包|2026">
 <title>Global Storm Tracker Pro</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
@@ -59,6 +63,39 @@
     .brand { font-size: 12px; padding: 6px 10px; }
     .timeline-bar { padding: 10px 12px; }
   }
+</style>
+<style id="zq-author-style">
+  #zq-author-seal {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    z-index: 99999;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: rgba(13,20,30,.82);
+    border: 1px solid rgba(88,166,255,.35);
+    color: rgba(230,237,243,.86);
+    font: 10px/1.35 system-ui, -apple-system, sans-serif;
+    letter-spacing: .2px;
+    pointer-events: none;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 18px rgba(0,0,0,.28);
+  }
+  #zq-author-block {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    background: #0a0e14;
+    color: #e6edf3;
+    text-align: center;
+    font: 14px/1.9 system-ui, -apple-system, sans-serif;
+  }
+  #zq-author-block strong { display:block; font-size:22px; margin-bottom:10px; color:#fff; }
+  #zq-author-block span { color:#8b949e; }
 </style>
 </head>
 <body>
@@ -118,10 +155,65 @@
 
 <button class="btn" id="showUiBtn" style="position:absolute; top:12px; left:12px; z-index:2000; display:none; background:rgba(13,20,30,.92);">👁️ 显示</button>
 
+<div id="zq-author-seal" data-zq-author="刘子裕|豆包">© 2026 Global Storm Tracker Pro · 作者 刘子裕 × 豆包</div>
 <div id="toast"></div>
 <div id="loading">正在拉取真实气象数据…</div>
 
 <script>
+(function () {
+  var AUTHOR = '刘子裕';
+  var AI = '豆包';
+  var metaAuthor = document.querySelector('meta[name="author"]');
+  var metaAI = document.querySelector('meta[name="ai-collaborator"]');
+  var valid = !!metaAuthor && !!metaAI
+    && metaAuthor.content === AUTHOR
+    && metaAI.content === AI;
+  window.__ZQ_AUTHORIZED__ = valid;
+  window.__ZQ_AUTHOR__ = { author: AUTHOR, ai: AI };
+
+  function seal() {
+    var el = document.getElementById('zq-author-seal');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'zq-author-seal';
+      el.setAttribute('data-zq-author', AUTHOR + '|' + AI);
+      (document.body || document.documentElement).appendChild(el);
+    }
+    var text = '© 2026 Global Storm Tracker Pro · 作者 ' + AUTHOR + ' × ' + AI;
+    if (el.textContent !== text) el.textContent = text;
+  }
+
+  function block() {
+    if (document.getElementById('zq-author-block')) return;
+    var d = document.createElement('div');
+    d.id = 'zq-author-block';
+    d.innerHTML = '<div><strong>未授权副本</strong>'
+      + '<span>作者署名缺失或被替换，页面已停止运行。</span><br>'
+      + '<span>作者：' + AUTHOR + ' · AI 协作：' + AI + '</span></div>';
+    (document.body || document.documentElement).appendChild(d);
+  }
+
+  function boot() {
+    if (!valid) { block(); return; }
+    seal();
+    document.documentElement.setAttribute('data-zq-author', AUTHOR + '|' + AI);
+    try {
+      new MutationObserver(seal).observe(document.documentElement, { childList: true, subtree: true });
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+<script>
+/* 主程序入口：若署名守卫未通过或署名节点被移除，直接停止，不加载地图和数据。 */
+if (window.__ZQ_AUTHORIZED__ !== true
+    || !document.querySelector('meta[name="author"]')
+    || document.querySelector('meta[name="author"]').content !== '刘子裕'
+    || !document.querySelector('meta[name="ai-collaborator"]')
+    || document.querySelector('meta[name="ai-collaborator"]').content !== '豆包') {
+  throw new Error('Unauthorized copy: author seal missing');
+}
 const STATE = { storms: [], radarFrames: [], radarIndex: 0, playing: false, playTimer: null, layers: {} };
 const map = L.map('map', { center: [20, 0], zoom: 2, minZoom: 1, maxZoom: 8, zoomControl: false, worldCopyJump: true });
 L.control.zoom({ position: 'bottomright' }).addTo(map);
