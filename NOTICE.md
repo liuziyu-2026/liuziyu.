@@ -13,3 +13,4 @@
 - `index.html` 的 `<meta name="author">`、`<meta name="ai-collaborator">` 与右下角可见署名必须保留。
 - 缺少或替换署名时，页面会显示“未授权副本”并停止主程序。
 - 署名节点被删除后会自动恢复。
+- `.github/workflows/authorship-guard.yml` 会在每次 push / pull request 时运行校验；署名缺失或被替换，CI 直接失败。
